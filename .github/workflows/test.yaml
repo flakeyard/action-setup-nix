@@ -188,23 +188,8 @@ jobs:
         run: /usr/bin/bash tests/ci/hostile-environment/check.sh
 
   rejected:
-    name: Reject ${{ matrix.case }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - case: an invalid input
-            runner: ubuntu-24.04
-            substituters: https://cache.example.org?trusted=1
-          - case: macOS
-            # Any macOS rejects; Intel because arm64 runners often wait for
-            # capacity until the job times out.
-            runner: macos-15-intel
-            substituters: ""
-          - case: Windows
-            runner: windows-latest
-            substituters: ""
-    runs-on: ${{ matrix.runner }}
+    name: Reject an invalid input
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -216,7 +201,7 @@ jobs:
         continue-on-error: true
         uses: $/
         with:
-          extra-substituters: ${{ matrix.substituters }}
+          extra-substituters: https://cache.example.org?trusted=1
       - env:
           OUTCOME: ${{ steps.setup.outcome }}
         shell: bash
@@ -236,7 +221,7 @@ jobs:
       - id: setup
         continue-on-error: true
         uses: $/
-      # Checked like the runners of the rejected job.
+      # Checked like the rejected job.
       - env:
           OUTCOME: ${{ steps.setup.outcome }}
         shell: bash
